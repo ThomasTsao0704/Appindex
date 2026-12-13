@@ -532,7 +532,12 @@
     <div class="field">
       <label for="fPage">網頁 index.html 網址（選填）</label>
       <input id="fPage" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://…/index.html">
-      <div class="hint">有填的才會在卡片上出現對應的圖示。</div>
+    </div>
+    <div class="field">
+      <label for="fPath">路徑：存放程式的資料夾（選填）</label>
+      <input id="fPath" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+             placeholder="D:\Projects\發票整理 或 https://drive.google.com/…">
+      <div class="hint">填網址會直接開啟；填本機路徑則點圖示會複製路徑。有填的才會在卡片上出現對應的圖示。</div>
     </div>
 
     <div class="sheet-actions">
@@ -583,6 +588,7 @@ const els = {
   fGithub:document.getElementById('fGithub'),
   fScript:document.getElementById('fScript'),
   fPage:document.getElementById('fPage'),
+  fPath:document.getElementById('fPath'),
   detailLinks:document.getElementById('detailLinks'),
   saveBtn:document.getElementById('saveBtn'),
   cancelBtn:document.getElementById('cancelBtn'),
@@ -660,15 +666,50 @@ const LINK_TYPES = [
     svg:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 4c-2 0-3 1-3 3v2c0 1.5-1 3-2 3 1 0 2 1.5 2 3v2c0 2 1 3 3 3"/><path d="M16 4c2 0 3 1 3 3v2c0 1.5 1 3 2 3-1 0-2 1.5-2 3v2c0 2-1 3-3 3"/></svg>' },
   { key:'page',   label:'網頁 index.html',
     svg:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M6.5 6.5h.01M9 6.5h.01"/></svg>' },
+  /* 路徑：可以是網址（例如 Google Drive 資料夾）→ 直接開；
+     也可以是本機路徑（D:\… 或 /Users/…）→ 瀏覽器不能開本機資料夾，改成點一下複製路徑 */
+  { key:'path',   label:'路徑', allowText:true,
+    svg:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>' },
 ];
 const safeUrl = u => (typeof u === 'string' && /^https?:\/\//i.test(u.trim())) ? u.trim() : '';
 
+/* 每種連結實際要做什麼：{ href } 開網頁，或 { copy } 複製文字；沒有就回傳 null */
+function linkTarget(a, t){
+  const raw = String(a[t.key] || '').trim();
+  if(!raw) return null;
+  if(safeUrl(raw)) return { href:safeUrl(raw) };
+  if(t.allowText)  return { copy:raw };
+  return null;
+}
+function linkItems(a){
+  return LINK_TYPES.map(t=> ({ t, target:linkTarget(a, t) })).filter(x=> x.target);
+}
+
 function cardLinksHtml(a){
-  const items = LINK_TYPES.filter(t=> safeUrl(a[t.key]));
+  const items = linkItems(a);
   if(!items.length) return '';
-  return `<span class="links">${items.map(t=>`
-    <a class="link-ico" href="${escapeHtml(safeUrl(a[t.key]))}" target="_blank" rel="noopener noreferrer"
-       title="${t.label}" aria-label="開啟 ${escapeHtml(a.app)} 的 ${t.label}">${t.svg}</a>`).join('')}</span>`;
+  return `<span class="links">${items.map(({t, target})=> target.href
+    ? `<a class="link-ico" href="${escapeHtml(target.href)}" target="_blank" rel="noopener noreferrer"
+          title="${t.label}" aria-label="開啟 ${escapeHtml(a.app)} 的 ${t.label}">${t.svg}</a>`
+    : `<button class="link-ico" type="button" data-copy="${escapeHtml(target.copy)}"
+          title="${t.label}：${escapeHtml(target.copy)}（點一下複製）" aria-label="複製 ${escapeHtml(a.app)} 的${t.label}">${t.svg}</button>`
+  ).join('')}</span>`;
+}
+
+/* 複製到剪貼簿（非 https 或舊瀏覽器時用備援做法） */
+async function copyText(text){
+  try{
+    await navigator.clipboard.writeText(text);
+  }catch(e){
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(_){}
+    ta.remove();
+  }
+  if(navigator.vibrate) navigator.vibrate(8);
+  toast('已複製路徑：' + text, 3200);
 }
 
 /* ---------- 卡片 ---------- */
@@ -699,6 +740,8 @@ function cardHtml(a){
 
 /* 事件委派：一次綁在 main 上，重繪時不必重新綁 */
 els.main.addEventListener('click', (e)=>{
+  const copyBtn = e.target.closest('[data-copy]');
+  if(copyBtn){ e.preventDefault(); e.stopPropagation(); copyText(copyBtn.dataset.copy); return; }
   const star = e.target.closest('[data-fav]');
   if(star){ e.preventDefault(); e.stopPropagation(); toggleFavorite(star.dataset.fav, star); return; }
   const pencil = e.target.closest('[data-edit]');
@@ -1014,8 +1057,10 @@ function openDetail(app){
   els.detailTags.innerHTML = tags.map(t=>`<span class="tag-pill">${escapeHtml(t)}</span>`).join('');
   els.detailDesc.textContent = app.describe || '（尚無說明）';
   els.detailDomain.textContent = domainOf(app.url);
-  els.detailLinks.innerHTML = LINK_TYPES.filter(t=> safeUrl(app[t.key])).map(t=>`
-    <a href="${escapeHtml(safeUrl(app[t.key]))}" target="_blank" rel="noopener noreferrer">${t.svg}<span>${t.label}</span></a>`).join('');
+  els.detailLinks.innerHTML = linkItems(app).map(({t, target})=> target.href
+    ? `<a href="${escapeHtml(target.href)}" target="_blank" rel="noopener noreferrer">${t.svg}<span>${t.label}</span></a>`
+    : `<a href="#" data-copy="${escapeHtml(target.copy)}" title="點一下複製">${t.svg}<span>${t.label}：${escapeHtml(target.copy)}</span></a>`
+  ).join('');
   els.detailOpenBtn.href = app.url;
   els.detailSheet.classList.add('open');
 }
@@ -1027,7 +1072,11 @@ function closeDetail(){
 els.detailOpenBtn.addEventListener('click', ()=>{
   if(detailApp) trackUsage(keyOf(detailApp));   // 打開網站才算一次使用（維持「常用」排序）
 });
-els.detailSheet.addEventListener('click', e=>{ if(e.target.dataset.close) closeDetail(); });
+els.detailSheet.addEventListener('click', e=>{
+  const copyBtn = e.target.closest('[data-copy]');
+  if(copyBtn){ e.preventDefault(); copyText(copyBtn.dataset.copy); return; }
+  if(e.target.dataset.close) closeDetail();
+});
 
 /* ---------- 編輯：新增 / 修改 / 刪除 ---------- */
 let editing = null;      // null = 新增模式；否則是正在編輯的那一筆
@@ -1053,6 +1102,7 @@ function openEditor(app){
   els.fGithub.value = editing ? (editing.github || '') : '';
   els.fScript.value = editing ? (editing.script || '') : '';
   els.fPage.value   = editing ? (editing.page   || '') : '';
+  els.fPath.value   = editing ? (editing.path   || '') : '';
   els.deleteBtn.hidden = !editing;
   els.sheet.classList.add('open');
   setTimeout(()=> els.fApp.focus(), 60);
@@ -1093,6 +1143,7 @@ async function submitEditor(){
     describe: els.fDesc.value.trim(),
     tags: els.fTags.value.trim(),
     sheet, github, script, page,
+    path: els.fPath.value.trim(),          // 路徑可以是網址或本機路徑，不檢查格式
   };
   if(editing){ params.row = editing.row; params.expect = editing.app; }
 
