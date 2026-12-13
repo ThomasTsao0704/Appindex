@@ -287,16 +287,6 @@
     font-size:var(--fs-sm); line-height:1.75; white-space:pre-wrap; overflow-wrap:anywhere;
   }
   .d-dom{ font-family:var(--mono); font-size:var(--fs-2xs); color:var(--sub); margin:0 2px 12px; overflow-wrap:anywhere; }
-  .d-links{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
-  .d-links:empty{ display:none; }
-  .d-links button{
-    display:flex; align-items:center; gap:8px; min-height:44px; padding:0 12px; text-align:left;
-    border:1px solid var(--line); background:var(--card); border-radius:12px; cursor:pointer;
-    font-size:var(--fs-xs); overflow:hidden;
-  }
-  .d-links button span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .d-links button svg{ flex:0 0 auto; color:var(--green); }
-  .d-links button:active{ background:var(--bg); }
 
   .actions{ display:flex; gap:8px; }
   .btn{
@@ -308,28 +298,7 @@
   .btn.primary{ background:var(--green); color:#fff; flex:2; }
   .btn.primary:active{ background:var(--green-press); }
   .btn.primary[disabled]{ opacity:.55; }
-  .btn.danger{ flex:0 0 auto; padding:0 16px; color:var(--danger); background:color-mix(in srgb, var(--danger) 10%, transparent); }
-  .btn.danger.armed{ background:var(--danger); color:#fff; }
-  .text-btn{
-    display:block; margin:12px auto 0; background:none; border:none; cursor:pointer;
-    color:var(--sub); font-size:var(--fs-xs); padding:10px;
-  }
 
-  /* 編輯表單 */
-  .field{ margin-bottom:12px; }
-  .field label{ display:block; font-size:var(--fs-xs); color:var(--sub); font-weight:600; margin-bottom:5px; }
-  .field input, .field textarea{
-    width:100%; background:var(--bg); border:1px solid transparent; border-radius:12px; padding:12px;
-    font-size:max(16px, var(--fs-sm)); line-height:1.5; outline:none;
-    appearance:none; -webkit-appearance:none;
-  }
-  .field textarea{ resize:vertical; min-height:130px; line-height:1.6; }
-  .field input:focus, .field textarea:focus{ border-color:var(--green); background:var(--card); }
-  .hint{ font-size:var(--fs-2xs); color:var(--sub); margin-top:5px; line-height:1.5; }
-  details.more{ margin:4px 0 12px; }
-  details.more summary{ cursor:pointer; color:var(--green-ink); font-size:var(--fs-xs); font-weight:700; padding:8px 0; list-style:none; }
-  details.more summary::-webkit-details-marker{ display:none; }
-  details.more[open] summary{ margin-bottom:6px; }
 
   /* 設定 */
   .set-group{ background:var(--bg); border-radius:14px; margin-bottom:12px; overflow:hidden; }
@@ -345,7 +314,6 @@
   .switch span::after{ content:''; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .15s ease; }
   .switch input:checked + span{ background:var(--green); }
   .switch input:checked + span::after{ transform:translateX(20px); }
-  .uid{ font-family:var(--mono); font-size:var(--fs-2xs); color:var(--sub); overflow-wrap:anywhere; text-align:right; max-width:60%; }
   .mini-btn{ border:none; background:var(--card); border-radius:8px; padding:7px 12px; font-size:var(--fs-xs); font-weight:600; cursor:pointer; }
 
   /* 提示條 */
@@ -371,9 +339,6 @@
         <h1>應用目錄</h1>
         <p id="subline">讀取中…</p>
       </div>
-      <button class="round-btn green" id="addBtn" aria-label="新增項目" hidden>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-      </button>
       <button class="round-btn" id="settingsBtn" aria-label="設定">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
       </button>
@@ -440,55 +405,12 @@
     <div class="d-tags" id="dTags"></div>
     <p class="d-desc" id="dDesc"></p>
     <div class="d-dom" id="dDom"></div>
-    <div class="d-links" id="dLinks"></div>
     <div class="actions">
       <button class="btn" id="shareBtn">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12M7 8l5-5 5 5"/></svg>
         分享
       </button>
       <button class="btn primary" id="openBtn">開啟</button>
-    </div>
-    <button class="text-btn" id="editBtn" hidden>編輯這一筆</button>
-  </div>
-</div>
-
-<!-- 新增 / 編輯 -->
-<div class="sheet" id="editSheet" role="dialog" aria-modal="true" aria-labelledby="eTitle">
-  <div class="sheet-bg" data-close="1"></div>
-  <div class="sheet-panel">
-    <div class="grip"></div>
-    <h3 class="sheet-title" id="eTitle">新增項目</h3>
-
-    <div class="field"><label for="fApp">名稱</label>
-      <input id="fApp" type="text" autocomplete="off" placeholder="例如：發票整理表"></div>
-    <div class="field"><label for="fUrl">網址</label>
-      <input id="fUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://"></div>
-    <div class="field"><label for="fDesc">說明</label>
-      <textarea id="fDesc" rows="5" placeholder="說明這個工具做什麼，可以寫長一點"></textarea>
-      <div class="hint"><span id="descCount">0</span> 字</div></div>
-    <div class="field"><label for="fTags">標籤</label>
-      <input id="fTags" type="text" autocomplete="off" placeholder="工作, 設計">
-      <div class="hint">用逗號分隔，會變成上方的篩選鈕。名稱以 @ 開頭的項目平常會隱藏，搜尋 @ 才會出現。</div></div>
-
-    <details class="more" id="moreLinks">
-      <summary>＋ 相關連結（選填）</summary>
-      <div class="field"><label for="fSheet">Google Sheet 網址</label>
-        <input id="fSheet" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://docs.google.com/spreadsheets/…"></div>
-      <div class="field"><label for="fGithub">GitHub 網址</label>
-        <input id="fGithub" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://github.com/…"></div>
-      <div class="field"><label for="fScript">Apps Script 網址</label>
-        <input id="fScript" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://script.google.com/…"></div>
-      <div class="field"><label for="fPage">網頁 index.html 網址</label>
-        <input id="fPage" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://…/index.html"></div>
-      <div class="field"><label for="fPath">路徑：存放程式的資料夾</label>
-        <input id="fPath" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="D:\Projects\發票整理 或 https://drive.google.com/…">
-        <div class="hint">填網址會直接開啟；填本機路徑則點一下會複製路徑。</div></div>
-    </details>
-
-    <div class="actions">
-      <button class="btn danger" id="deleteBtn" hidden>刪除</button>
-      <button class="btn" id="cancelBtn">取消</button>
-      <button class="btn primary" id="saveBtn">儲存</button>
     </div>
   </div>
 </div>
@@ -516,10 +438,6 @@
         <div>重新讀取目錄<small id="syncedAt">—</small></div>
         <button class="mini-btn" id="refreshBtn">重新讀取</button>
       </div>
-      <div class="set-row" id="uidRow" hidden>
-        <div>我的 LINE userId<small>貼到 ADMIN_USER_IDS 即可開啟編輯</small></div>
-        <button class="mini-btn" id="copyUidBtn">複製</button>
-      </div>
     </div>
 
     <div class="actions">
@@ -537,10 +455,8 @@
 const CONFIG = {
   // LINE Developers 後台 → 你的 LINE MINI App channel → 「LIFF ID」
   LIFF_ID: '',
-  // Apps Script 部署網址（結尾是 /exec）
+  // Apps Script 部署網址（結尾是 /exec），只用來讀取目錄
   API_URL: 'https://script.google.com/macros/s/AKfycbyCjqxwnXp87Y_jgt6I8ChTEtrSZmXU5i1McajKvKYjItvhxeWLbUP2LUgc5dk0C7cR/exec',
-  // 可以新增 / 編輯 / 刪除的人（LINE userId，U 開頭）。留空 = 所有人都只能瀏覽
-  ADMIN_USER_IDS: [],
 };
 
 const FAV_KEY   = 'index_favorites_v1';
@@ -551,20 +467,15 @@ const PREF_KEY  = 'index_prefs_v2';
 const $ = id => document.getElementById(id);
 const els = {
   header:$('header'), main:$('main'), skeleton:$('skeleton'), offline:$('offlineNote'),
-  subline:$('subline'), me:$('meBtn'), addBtn:$('addBtn'), settingsBtn:$('settingsBtn'),
+  subline:$('subline'), me:$('meBtn'), settingsBtn:$('settingsBtn'),
   search:$('searchInput'), searchWrap:$('searchWrap'), clearSearch:$('clearSearch'),
   chips:$('chips'), rail:$('rail'), railBubble:$('railBubble'), tabbar:$('tabbar'), toast:$('toast'),
   // 詳細
   detailSheet:$('detailSheet'), dAva:$('dAva'), dTitle:$('dTitle'), dNo:$('dNo'), dTags:$('dTags'),
-  dDesc:$('dDesc'), dDom:$('dDom'), dLinks:$('dLinks'), shareBtn:$('shareBtn'), openBtn:$('openBtn'), editBtn:$('editBtn'),
-  // 編輯
-  editSheet:$('editSheet'), eTitle:$('eTitle'), fApp:$('fApp'), fUrl:$('fUrl'), fDesc:$('fDesc'),
-  descCount:$('descCount'), fTags:$('fTags'), fSheet:$('fSheet'), fGithub:$('fGithub'), fScript:$('fScript'),
-  fPage:$('fPage'), fPath:$('fPath'), moreLinks:$('moreLinks'),
-  saveBtn:$('saveBtn'), cancelBtn:$('cancelBtn'), deleteBtn:$('deleteBtn'),
+  dDesc:$('dDesc'), dDom:$('dDom'), shareBtn:$('shareBtn'), openBtn:$('openBtn'),
   // 設定
   setSheet:$('setSheet'), scaleSeg:$('scaleSeg'), externalToggle:$('externalToggle'),
-  refreshBtn:$('refreshBtn'), syncedAt:$('syncedAt'), uidRow:$('uidRow'), copyUidBtn:$('copyUidBtn'),
+  refreshBtn:$('refreshBtn'), syncedAt:$('syncedAt'),
 };
 
 /* ---------- 狀態 ---------- */
@@ -580,7 +491,6 @@ let usage = readJSON(USAGE_KEY, {});
 let prefs = Object.assign({ scale:0, external:false }, readJSON(PREF_KEY, {}));
 
 const LINE = { ready:false, inClient:false, profile:null };
-let isAdmin = false;
 
 /* ---------- 小工具 ---------- */
 const keyOf = a => (a.app + '::' + a.url).trim().toLowerCase();
@@ -661,29 +571,6 @@ function toggleFavorite(id){
 function trackUsage(id){
   usage[id] = (usage[id] || 0) + 1;
   writeJSON(USAGE_KEY, usage);
-}
-
-/* ---------- 相關連結 ---------- */
-const LINK_TYPES = [
-  { key:'sheet',  label:'Google Sheet',
-    svg:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/></svg>' },
-  { key:'github', label:'GitHub',
-    svg:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10"/><path d="M18 9c0 5-6 4-11.5 8.5"/></svg>' },
-  { key:'script', label:'Apps Script',
-    svg:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 4c-2 0-3 1-3 3v2c0 1.5-1 3-2 3 1 0 2 1.5 2 3v2c0 2 1 3 3 3"/><path d="M16 4c2 0 3 1 3 3v2c0 1.5 1 3 2 3-1 0-2 1.5-2 3v2c0 2-1 3-3 3"/></svg>' },
-  { key:'page',   label:'網頁',
-    svg:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>' },
-  { key:'path',   label:'路徑', allowText:true,
-    svg:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>' },
-];
-function linkItems(a){
-  return LINK_TYPES.map(t=>{
-    const raw = String(a[t.key] || '').trim();
-    if(!raw) return null;
-    if(safeUrl(raw)) return { t, href:safeUrl(raw) };
-    if(t.allowText)  return { t, copy:raw };
-    return null;
-  }).filter(Boolean);
 }
 
 /* ---------- 清單 ---------- */
@@ -893,7 +780,6 @@ function popTo(depth){
   while(sheetStack.length > Math.max(depth, 0)){
     const el = sheetStack.pop();
     el.classList.remove('open');
-    if(el === els.editSheet) resetEditor();
   }
   if(!sheetStack.length) document.body.classList.remove('lock');
 }
@@ -917,25 +803,13 @@ function openDetail(app){
   els.dTags.innerHTML = (app.tags || []).map(t=> `<span class="pill">${escapeHtml(t)}</span>`).join('');
   els.dDesc.textContent = app.describe || '（尚無說明）';
   els.dDom.textContent = domainOf(app.url);
-  els.dLinks.innerHTML = linkItems(app).map(x=> x.href
-    ? `<button data-open="${escapeHtml(x.href)}">${x.t.svg}<span>${x.t.label}</span></button>`
-    : `<button data-copy="${escapeHtml(x.copy)}" title="點一下複製">${x.t.svg}<span>${x.t.label}：${escapeHtml(x.copy)}</span></button>`
-  ).join('');
-  els.editBtn.hidden = !(isAdmin && app.row);
   openSheet(els.detailSheet);
 }
-els.dLinks.addEventListener('click', e=>{
-  const o = e.target.closest('[data-open]');
-  if(o){ openUrl(o.dataset.open); return; }
-  const c = e.target.closest('[data-copy]');
-  if(c) copyText(c.dataset.copy, '已複製路徑');
-});
 els.openBtn.addEventListener('click', ()=>{
   if(!detailApp) return;
   trackUsage(keyOf(detailApp));
   openUrl(detailApp.url);
 });
-els.editBtn.addEventListener('click', ()=>{ if(detailApp) openEditor(detailApp); });
 
 /* ---------- 分享給 LINE 好友（shareTargetPicker） ---------- */
 function flexFor(app){
@@ -1032,119 +906,9 @@ async function load(){
 els.refreshBtn.addEventListener('click', ()=> load());
 window.addEventListener('online', ()=>{ if(els.offline.classList.contains('show')) load(); });
 
-/* ---------- 新增 / 編輯 / 刪除（僅管理員） ---------- */
-let editing = null;
-let busy = false;
-let deleteArmTimer;
-
-function resetEditor(){
-  editing = null;
-  clearTimeout(deleteArmTimer);
-  els.deleteBtn.classList.remove('armed');
-  els.deleteBtn.textContent = '刪除';
-}
-function openEditor(app){
-  if(!isAdmin) return;
-  resetEditor();
-  editing = app || null;
-  els.eTitle.textContent = editing ? '編輯項目' : '新增項目';
-  els.fApp.value    = editing ? editing.app : '';
-  els.fUrl.value    = editing ? editing.url : '';
-  els.fDesc.value   = editing ? (editing.describe || '') : '';
-  els.fTags.value   = editing ? (editing.tags || []).join(', ') : '';
-  els.fSheet.value  = editing ? (editing.sheet  || '') : '';
-  els.fGithub.value = editing ? (editing.github || '') : '';
-  els.fScript.value = editing ? (editing.script || '') : '';
-  els.fPage.value   = editing ? (editing.page   || '') : '';
-  els.fPath.value   = editing ? (editing.path   || '') : '';
-  els.descCount.textContent = els.fDesc.value.length;
-  els.moreLinks.open = !!(editing && LINK_TYPES.some(t=> editing[t.key]));
-  els.deleteBtn.hidden = !editing;
-  openSheet(els.editSheet);
-}
-els.fDesc.addEventListener('input', ()=>{ els.descCount.textContent = els.fDesc.value.length; });
-
-const ERRORS = {
-  EMPTY:'名稱和網址都要填。',
-  BAD_URL:'網址要以 http:// 或 https:// 開頭。',
-  STALE:'這一筆在試算表被改動過了，請先重新讀取再編輯。',
-  NO_HEADER:'試算表找不到 App / Url / Describe 標題列。',
-  NO_ROW:'找不到這一列，可能已經被刪掉了。',
-};
-
-async function submitEditor(){
-  if(busy) return;
-  const app = els.fApp.value.trim();
-  const url = els.fUrl.value.trim();
-  if(!app || !url){ toast(ERRORS.EMPTY); return; }
-  if(!/^https?:\/\//i.test(url)){ toast(ERRORS.BAD_URL); return; }
-  const sheet  = els.fSheet.value.trim();
-  const github = els.fGithub.value.trim();
-  const script = els.fScript.value.trim();
-  const page   = els.fPage.value.trim();
-  if([sheet, github, script, page].some(u=> u && !/^https?:\/\//i.test(u))){ toast(ERRORS.BAD_URL); return; }
-
-  const params = {
-    action: editing ? 'update' : 'create',
-    app, url,
-    describe: els.fDesc.value.trim(),
-    tags: els.fTags.value.trim(),
-    sheet, github, script, page,
-    path: els.fPath.value.trim(),
-  };
-  if(editing){ params.row = editing.row; params.expect = editing.app; }
-
-  busy = true; els.saveBtn.disabled = true; els.saveBtn.textContent = '儲存中…';
-  try{
-    const res = await api(params, 20000);
-    if(!res || !res.ok){ toast(ERRORS[res && res.error] || '存不進去，請稍後再試。'); return; }
-    adoptList(res.apps);
-    closeSheets(sheetStack.length);
-    toast(params.action === 'create' ? '已新增' : '已更新');
-  }catch(err){
-    toast('連不上目錄服務，檢查網路後再試一次。');
-  }finally{
-    busy = false; els.saveBtn.disabled = false; els.saveBtn.textContent = '儲存';
-  }
-}
-
-async function deleteEntry(){
-  if(busy || !editing) return;
-  // 第一次點：變紅、要求再點一次確認（LINE 內建瀏覽器的 confirm 對話框體驗不好）
-  if(!els.deleteBtn.classList.contains('armed')){
-    els.deleteBtn.classList.add('armed');
-    els.deleteBtn.textContent = '再點一次刪除';
-    vibrate();
-    clearTimeout(deleteArmTimer);
-    deleteArmTimer = setTimeout(()=>{ els.deleteBtn.classList.remove('armed'); els.deleteBtn.textContent = '刪除'; }, 3000);
-    return;
-  }
-  clearTimeout(deleteArmTimer);
-  busy = true; els.deleteBtn.disabled = true;
-  try{
-    const res = await api({ action:'delete', row:editing.row, expect:editing.app }, 20000);
-    if(!res || !res.ok){ toast(ERRORS[res && res.error] || '刪不掉，請稍後再試。'); return; }
-    adoptList(res.apps);
-    closeSheets(sheetStack.length);
-    toast('已刪除');
-  }catch(err){
-    toast('連不上目錄服務，檢查網路後再試一次。');
-  }finally{
-    busy = false; els.deleteBtn.disabled = false;
-  }
-}
-
-els.addBtn.addEventListener('click', ()=> openEditor(null));
-els.saveBtn.addEventListener('click', submitEditor);
-els.cancelBtn.addEventListener('click', ()=> closeSheets(1));
-els.deleteBtn.addEventListener('click', deleteEntry);
-
 /* ---------- 設定面板 ---------- */
 els.settingsBtn.addEventListener('click', ()=> openSheet(els.setSheet));
 els.me.addEventListener('click', ()=> openSheet(els.setSheet));
-els.copyUidBtn.addEventListener('click', ()=>{
-  if(LINE.profile) copyText(LINE.profile.userId, '已複製 userId');
-});
 
 /* ---------- LIFF 初始化（失敗也不影響一般瀏覽） ---------- */
 async function initLiff(){
@@ -1155,16 +919,13 @@ async function initLiff(){
     LINE.inClient = liff.isInClient();
     if(liff.isLoggedIn()){
       LINE.profile = await liff.getProfile();
-      isAdmin = CONFIG.ADMIN_USER_IDS.includes(LINE.profile.userId);
       if(LINE.profile.pictureUrl){
         els.me.innerHTML = `<img src="${escapeHtml(LINE.profile.pictureUrl)}" alt="">`;
       }
-      els.uidRow.hidden = false;
     }
   }catch(err){
     console.warn('LIFF init failed:', err);
   }
-  els.addBtn.hidden = !isAdmin;
   updateSubline(loaded ? computeFiltered().length : 0);
 }
 
